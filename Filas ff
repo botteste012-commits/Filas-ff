@@ -1,0 +1,49 @@
+main.py import discord
+from discord.ext import commands
+
+intents = discord.Intents.default()
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+fila = []
+
+class FilaView(discord.ui.View):
+    @discord.ui.button(label="✅ Entrar na fila", style=discord.ButtonStyle.green)
+    async def entrar(self, interaction: discord.Interaction, button: discord.ui.Button):
+        nome = interaction.user.name
+
+        if nome in fila:
+            await interaction.response.send_message("Você já está na fila!", ephemeral=True)
+            return
+
+        fila.append(nome)
+        await self.atualizar(interaction)
+
+    @discord.ui.button(label="❌ Sair da fila", style=discord.ButtonStyle.red)
+    async def sair(self, interaction: discord.Interaction, button: discord.ui.Button):
+        nome = interaction.user.name
+
+        if nome in fila:
+            fila.remove(nome)
+            await self.atualizar(interaction)
+        else:
+            await interaction.response.send_message("Você não está na fila!", ephemeral=True)
+
+    async def atualizar(self, interaction):
+        if fila:
+            texto = "📋 Fila AP Free Fire:\n"
+            for i, n in enumerate(fila, 1):
+                texto += f"{i}. {n}\n"
+        else:
+            texto = "📭 Fila vazia"
+
+        await interaction.response.edit_message(content=texto, view=self)
+
+@bot.event
+async def on_ready():
+    print("Bot online!")
+
+@bot.command()
+async def fila(ctx):
+    await ctx.send("📭 Fila vazia", view=FilaView())
+
+bot.run("MTQ2ODc3NDQ0NDQ2MDkzMzEyMg.GkxKd_.wvI8zjc876_7lC-qBDXqZx1EG-1APLpd3O8SRU")
